@@ -1,9 +1,17 @@
 
+import os
+from dotenv import load_dotenv
 from flask import Flask, render_template, request, redirect, url_for, session
 from db import get_db_connection
 
+load_dotenv()
+
 app = Flask(__name__)
-app.secret_key = "finwise_secret_key"
+
+app.secret_key = os.getenv("FLASK_SECRET_KEY")
+
+if not app.secret_key:
+    raise RuntimeError("FLASK_SECRET_KEY is missing from your .env file")
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -14,7 +22,6 @@ def home():
 
     # Add transaction
     if request.method == "POST" and request.form.get("form_type") == "transaction":
-
         cursor.execute("""
             INSERT INTO transactions
             (title, amount, category, transaction_type, transaction_date)
@@ -26,7 +33,6 @@ def home():
             request.form["transaction_type"],
             request.form["transaction_date"]
         ))
-
         conn.commit()
         cursor.close()
         conn.close()
@@ -131,9 +137,4 @@ def home():
 
 if __name__ == "__main__":
     app.run(debug=True)
-
-
-
-
-
 
